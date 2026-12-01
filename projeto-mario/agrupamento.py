@@ -41,8 +41,11 @@ from sklearn.preprocessing import StandardScaler
 
 N_REBAIXADOS = 4
 PASTA = Path(__file__).resolve().parent
-SAIDA = Path(sys.argv[1]) if len(sys.argv) > 1 else Path.cwd()
-SAIDA.mkdir(parents=True, exist_ok=True)
+BASE = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent
+CSV_DIR = BASE / "csv"      # tabelas geradas/lidas
+IMG_DIR = BASE / "imagens"  # gráficos
+CSV_DIR.mkdir(parents=True, exist_ok=True)
+IMG_DIR.mkdir(parents=True, exist_ok=True)
 K = int(sys.argv[2]) if len(sys.argv) > 2 else 4   # 4 perfis: fácil de interpretar
 
 FEATURES = ["aproveitamento", "pct_vitorias", "pct_empates", "gols_pro_jogo",
@@ -77,7 +80,7 @@ def tabela(x):
 
 
 # 1) Histórico 2006-2025 (formato com 20 clubes e 4 rebaixados)
-hist = pd.read_csv(PASTA / "brasileirao_limpo.csv", dtype={"ID": "string"})
+hist = pd.read_csv(CSV_DIR / "brasileirao_limpo.csv", dtype={"ID": "string"})
 hist = hist[(hist.temporada >= 2006) & (hist.temporada <= 2025)]
 # W.O. duplo de 2016 não tem placar real: fica fora do cálculo de perfil
 hist = hist[~hist["observacao"].fillna("").str.startswith("W.O.")]
@@ -98,7 +101,7 @@ for k in range(2, 9):
 escolha = pd.DataFrame(escolha)
 print("\nEscolha do número de grupos:")
 print(escolha.to_string(index=False))
-escolha.to_csv(SAIDA / "agrupamento_escolha_k.csv", index=False, encoding="utf-8-sig")
+escolha.to_csv(CSV_DIR / "agrupamento_escolha_k.csv", index=False, encoding="utf-8-sig")
 
 fig, (a1, a2) = plt.subplots(1, 2, figsize=(11, 4))
 a1.plot(escolha.k, escolha.inercia, "o-"); a1.set_title("Cotovelo (inércia)"); a1.set_xlabel("k")
@@ -106,7 +109,7 @@ a2.plot(escolha.k, escolha.silhueta, "o-"); a2.set_title("Silhueta"); a2.set_xla
 for a in (a1, a2):
     a.axvline(K, color="gray", ls="--")
 fig.tight_layout()
-fig.savefig(SAIDA / "agrupamento_escolha_k.png", dpi=130)
+fig.savefig(IMG_DIR / "agrupamento_escolha_k.png", dpi=130)
 
 # 4) Modelo final com K grupos; grupos numerados do pior (1) para o melhor desempenho
 km = KMeans(n_clusters=K, n_init=50, random_state=0).fit(X)
@@ -131,9 +134,9 @@ perfis["pct_do_total_de_rebaixados"] = (
 perfis = perfis.round(2)
 print(f"\nPerfil dos {K} grupos:")
 print(perfis.to_string(index=False))
-perfis.to_csv(SAIDA / "agrupamento_perfis.csv", index=False, encoding="utf-8-sig")
+perfis.to_csv(CSV_DIR / "agrupamento_perfis.csv", index=False, encoding="utf-8-sig")
 dados[["temporada", "time", "posicao", "pontos", *FEATURES, "rebaixado", "grupo", "perfil"]] \
-    .round(2).to_csv(SAIDA / "agrupamento_times.csv", index=False, encoding="utf-8-sig")
+    .round(2).to_csv(CSV_DIR / "agrupamento_times.csv", index=False, encoding="utf-8-sig")
 
 # 5) Visualização em 2D (PCA)
 pca = PCA(n_components=2).fit(X)
@@ -147,7 +150,7 @@ ax.scatter(P[r, 0], P[r, 1], s=40, facecolors="none", edgecolors="black", lw=0.8
            label="rebaixado (real)")
 
 # 6) 2026: coloca cada time no grupo mais próximo
-arq26 = PASTA / "brasileirao_2026_jogos.csv"
+arq26 = CSV_DIR / "brasileirao_2026_jogos.csv"
 if arq26.exists():
     t26 = tabela(linhas_por_time(pd.read_csv(arq26)))
     X26 = escala.transform(t26[FEATURES])
@@ -162,7 +165,7 @@ if arq26.exists():
     print("\nTimes de 2026 por grupo (do pior para o melhor perfil):")
     print(s26[["grupo", "perfil", "posicao", "time", "pontos", "aproveitamento",
                "pct_rebaixados_historico_do_grupo"]].to_string(index=False))
-    s26.to_csv(SAIDA / "agrupamento_2026.csv", index=False, encoding="utf-8-sig")
+    s26.to_csv(CSV_DIR / "agrupamento_2026.csv", index=False, encoding="utf-8-sig")
     P26 = pca.transform(X26)
     ax.scatter(P26[:, 0], P26[:, 1], marker="*", s=160, c="red", edgecolors="black",
                label="2026 (atual)")
@@ -175,5 +178,5 @@ ax.set_ylabel(f"Componente 2 ({ev[1]:.0f}% da variância)")
 ax.set_title(f"K-Means com {K} grupos – times-temporada 2006-2025")
 ax.legend(fontsize=8)
 fig.tight_layout()
-fig.savefig(SAIDA / "agrupamento_pca.png", dpi=130)
-print("\nArquivos salvos em:", SAIDA.resolve())
+fig.savefig(IMG_DIR / "agrupamento_pca.png", dpi=130)
+print("\nArquivos salvos em:", CSV_DIR.resolve(), "e", IMG_DIR.resolve())

@@ -1,0 +1,4 @@
+﻿modelo,mae,rmse,r2,mae_8_ultimos,acertos_medios_dos_4,temporadas_com_4_de_4,temporadas_com_3_ou_mais
+Projecao simples,6.06,7.75,0.607,5.88,2.45,1,9
+Regressao linear,5.29,6.64,0.711,5.35,2.7,1,14
+Random Forest,5.55,6.93,0.686,5.61,2.6,2,12

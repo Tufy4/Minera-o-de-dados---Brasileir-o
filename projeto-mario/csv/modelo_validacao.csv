@@ -1,0 +1,4 @@
+﻿modelo,auc,brier,acertos_medios_dos_4,temporadas_com_4_de_4,temporadas_com_3_ou_mais
+Arvore (prof. 3),0.935,0.089,3.05,2,19
+Random Forest,0.964,0.066,3.1,5,17
+Regressao logistica,0.966,0.078,3.2,6,18

@@ -1,0 +1,21 @@
+﻿posicao,time,jogos,pontos,Projecao simples,Regressao linear,Random Forest,pontos_previstos,linha_historica,abaixo_da_linha,rebaixado_previsto
+20,Chapecoense,37,24,24.6,25.0,21.4,25.0,43.4,sim,sim
+19,Remo,37,32,32.9,33.0,32.3,33.0,43.4,sim,sim
+18,Gremio,37,41,42.1,42.1,42.7,42.1,43.4,sim,sim
+17,Internacional,37,41,42.1,42.1,42.8,42.1,43.4,sim,sim
+16,Botafogo-RJ,37,43,44.2,44.1,43.7,44.1,43.4,nao,nao
+14,Corinthians,37,44,45.2,45.2,46.4,45.2,43.4,nao,nao
+15,Mirassol,37,44,45.2,45.2,46.3,45.2,43.4,nao,nao
+13,Vitoria,37,44,45.2,45.3,45.9,45.3,43.4,nao,nao
+12,Coritiba,37,46,47.2,47.3,47.7,47.3,43.4,nao,nao
+11,Sao Paulo,37,48,49.3,49.3,49.1,49.3,43.4,nao,nao
+10,Vasco,37,50,51.4,51.3,52.8,51.3,43.4,nao,nao
+9,Bragantino,37,50,51.4,51.3,52.6,51.3,43.4,nao,nao
+8,Atletico-MG,37,52,53.4,53.4,53.6,53.4,43.4,nao,nao
+7,Santos,37,53,54.4,54.4,54.8,54.4,43.4,nao,nao
+6,Bahia,37,57,58.5,58.5,58.8,58.5,43.4,nao,nao
+5,Athletico-PR,37,57,58.5,58.5,58.9,58.5,43.4,nao,nao
+4,Fluminense,37,63,64.7,64.5,65.1,64.5,43.4,nao,nao
+3,Cruzeiro,37,69,70.9,70.6,70.5,70.6,43.4,nao,nao
+2,Palmeiras,37,74,76.0,75.5,74.2,75.5,43.4,nao,nao
+1,Flamengo,37,81,83.2,82.5,80.7,82.5,43.4,nao,nao

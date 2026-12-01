@@ -29,8 +29,11 @@ import pandas as pd
 
 N_REBAIXADOS = 4
 PASTA = Path(__file__).resolve().parent
-SAIDA = Path(sys.argv[1]) if len(sys.argv) > 1 else Path.cwd()
-SAIDA.mkdir(parents=True, exist_ok=True)
+BASE = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent
+CSV_DIR = BASE / "csv"      # tabelas geradas/lidas
+IMG_DIR = BASE / "imagens"  # gráficos
+CSV_DIR.mkdir(parents=True, exist_ok=True)
+IMG_DIR.mkdir(parents=True, exist_ok=True)
 RODADA = int(sys.argv[2]) if len(sys.argv) > 2 else 19
 
 MIN_SUPORTE = 0.05      # pelo menos 20 das 400 campanhas (com 3% surgem regras de 12-15 casos)
@@ -123,7 +126,7 @@ def regras(frequentes, consequente, n):
 
 
 # 1) Situação de cada time na rodada de corte e resultado final (2006-2025)
-hist = pd.read_csv(PASTA / "brasileirao_limpo.csv", dtype={"ID": "string"})
+hist = pd.read_csv(CSV_DIR / "brasileirao_limpo.csv", dtype={"ID": "string"})
 hist = hist[(hist.temporada >= 2006) & (hist.temporada <= 2025)]
 hist = hist[~hist["observacao"].fillna("").str.startswith("W.O.")]
 x = linhas_por_time(hist)
@@ -163,9 +166,9 @@ transacoes = [frozenset(f"{c}={v}" for c, v in linha.items()) for _, linha in it
 n = len(transacoes)
 
 pd.concat([t[["temporada", "time", "posicao", "pontos"]], itens.add_prefix("item_")], axis=1) \
-    .to_csv(SAIDA / "regras_transacoes.csv", index=False, encoding="utf-8-sig")
+    .to_csv(CSV_DIR / "regras_transacoes.csv", index=False, encoding="utf-8-sig")
 limites = pd.DataFrame(limites)
-limites.to_csv(SAIDA / "regras_discretizacao.csv", index=False, encoding="utf-8-sig")
+limites.to_csv(CSV_DIR / "regras_discretizacao.csv", index=False, encoding="utf-8-sig")
 print(f"Base: {n} campanhas, situação na rodada {RODADA}; "
       f"{(itens.rebaixado == 'sim').sum()} rebaixados ({(itens.rebaixado == 'sim').mean():.0%})")
 print("\nLimites dos tercis:")
@@ -176,7 +179,7 @@ frequentes = apriori(transacoes, MIN_SUPORTE, MAX_ITENS)
 print(f"\nConjuntos frequentes (suporte >= {MIN_SUPORTE:.0%}): {len(frequentes)}")
 
 caiu, base = regras(frequentes, "rebaixado=sim", n)
-caiu.to_csv(SAIDA / "regras_associacao.csv", index=False, encoding="utf-8-sig")
+caiu.to_csv(CSV_DIR / "regras_associacao.csv", index=False, encoding="utf-8-sig")
 uteis = caiu[caiu.redundante == "nao"]
 COLS = ["regra", "campanhas_com_X", "casos", "suporte", "confianca", "lift"]
 print(f"\nRegras X -> rebaixado=sim (confiança >= {MIN_CONFIANCA:.0%}): {len(caiu)}, "
@@ -199,5 +202,5 @@ ax.text(caiu.suporte.min() * 100, base * 100 + 1.5, f"taxa geral de rebaixamento
 ax.set(xlabel="Suporte (% das campanhas)", ylabel="Confiança (% que caiu)",
        title=f"Regras X -> rebaixado (situação na rodada {RODADA}); borda preta = não redundante")
 fig.tight_layout()
-fig.savefig(SAIDA / "regras_associacao.png", dpi=130)
-print("\nArquivos salvos em:", SAIDA.resolve())
+fig.savefig(IMG_DIR / "regras_associacao.png", dpi=130)
+print("\nArquivos salvos em:", CSV_DIR.resolve(), "e", IMG_DIR.resolve())

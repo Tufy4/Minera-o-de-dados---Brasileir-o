@@ -37,8 +37,11 @@ from sklearn.preprocessing import StandardScaler
 
 N_REBAIXADOS = 4
 PASTA = Path(__file__).resolve().parent
-SAIDA = Path(sys.argv[1]) if len(sys.argv) > 1 else Path.cwd()
-SAIDA.mkdir(parents=True, exist_ok=True)
+BASE = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent
+CSV_DIR = BASE / "csv"      # tabelas geradas/lidas
+IMG_DIR = BASE / "imagens"  # gráficos
+CSV_DIR.mkdir(parents=True, exist_ok=True)
+IMG_DIR.mkdir(parents=True, exist_ok=True)
 
 LIMITE_OUTRO_DESTINO = 0.75   # método 1: outro destino em pelo menos 3 de cada 4 temporadas
 CONTAMINACAO = 0.10           # método 2: fração de campanhas marcadas pelo Isolation Forest
@@ -84,7 +87,7 @@ def tabela(x, punicoes=None):
 
 
 # 1) Tabelas finais 2006-2025
-hist = pd.read_csv(PASTA / "brasileirao_limpo.csv", dtype={"ID": "string"})
+hist = pd.read_csv(CSV_DIR / "brasileirao_limpo.csv", dtype={"ID": "string"})
 hist = hist[(hist.temporada >= 2006) & (hist.temporada <= 2025)]
 hist = hist[~hist["observacao"].fillna("").str.startswith("W.O.")]   # W.O. duplo de 2016
 final = tabela(linhas_por_time(hist), PUNICOES)
@@ -156,7 +159,7 @@ saida = d[["temporada", "time", "posicao", "grupo", "pontos", "jogos", "vitorias
            "pontos_16o_do_ano", "pct_outro_destino", "anomalia_pontos", "tipo", "score_if",
            "anomalia_if", "motivo_if"]].copy()
 saida["pct_outro_destino"] = (saida.pct_outro_destino * 100).round(1)
-saida.round(3).to_csv(SAIDA / "anomalias_campanhas.csv", index=False, encoding="utf-8-sig")
+saida.round(3).to_csv(CSV_DIR / "anomalias_campanhas.csv", index=False, encoding="utf-8-sig")
 
 # 4) Gráfico: pontos dos 8 últimos por temporada
 fig, ax = plt.subplots(figsize=(13, 6.5))
@@ -187,5 +190,5 @@ ax.set(xlabel="Temporada", ylabel="Pontos no fim do campeonato",
        title="Anomalias no rebaixamento: quem caiu com muitos pontos e quem escapou com poucos")
 ax.legend(frameon=False, ncol=3, loc="lower center", bbox_to_anchor=(.5, -.32), fontsize=9)
 fig.tight_layout()
-fig.savefig(SAIDA / "anomalias_rebaixamento.png", dpi=130, bbox_inches="tight")
-print("\nArquivos salvos em:", SAIDA.resolve())
+fig.savefig(IMG_DIR / "anomalias_rebaixamento.png", dpi=130, bbox_inches="tight")
+print("\nArquivos salvos em:", CSV_DIR.resolve(), "e", IMG_DIR.resolve())

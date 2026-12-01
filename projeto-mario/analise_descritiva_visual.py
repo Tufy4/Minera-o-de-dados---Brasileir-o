@@ -31,7 +31,11 @@ if not (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")):
 import matplotlib.pyplot as plt
 from matplotlib.ticker import MultipleLocator
 
-SAIDA = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent
+BASE = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent
+CSV_DIR = BASE / "csv"      # tabelas geradas/lidas
+IMG_DIR = BASE / "imagens"  # gráficos
+CSV_DIR.mkdir(parents=True, exist_ok=True)
+IMG_DIR.mkdir(parents=True, exist_ok=True)
 N_REBAIXADOS = 4  # rebaixamento: 4 últimos colocados (vale também para 2003-2005 como aproximação)
 
 AZUL, VERMELHO, CINZA = "#2a6fb0", "#c8402f", "#8a8f98"
@@ -40,9 +44,9 @@ plt.rcParams.update({"axes.spines.top": False, "axes.spines.right": False,
 
 
 def ler(nome):
-    if not (SAIDA / nome).exists():
-        sys.exit(f"Arquivo {SAIDA / nome} não encontrado. Rode antes: python3 brasileirao_pipeline.py")
-    with open(SAIDA / nome, encoding="utf-8-sig", newline="") as f:
+    if not (CSV_DIR / nome).exists():
+        sys.exit(f"Arquivo {CSV_DIR / nome} não encontrado. Rode antes: python3 brasileirao_pipeline.py")
+    with open(CSV_DIR / nome, encoding="utf-8-sig", newline="") as f:
         return list(csv.DictReader(f))
 
 
@@ -64,7 +68,7 @@ por_ano = {t: [r for r in ultimos if r["temporada"] == t] for t in anos}
 
 
 def salvar(fig, nome):
-    fig.savefig(SAIDA / nome, dpi=130, bbox_inches="tight")
+    fig.savefig(IMG_DIR / nome, dpi=130, bbox_inches="tight")
     fig.canvas.manager.set_window_title(nome)
 
 
@@ -147,7 +151,7 @@ ax.legend(frameon=False, ncol=3, loc="upper center", bbox_to_anchor=(.5, -.12))
 salvar(fig, "desc_resultados_rebaixados.png")
 
 
-print("Gráficos salvos em:", SAIDA.resolve())
+print("Gráficos salvos em:", IMG_DIR.resolve())
 if matplotlib.get_backend().lower() != "agg":
     print("Abrindo os gráficos... feche as janelas para encerrar.")
     plt.show()

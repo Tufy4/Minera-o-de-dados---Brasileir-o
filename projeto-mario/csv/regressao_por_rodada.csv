@@ -1,0 +1,22 @@
+﻿rodada,modelo,mae,rmse,r2,mae_8_ultimos,acertos_medios_dos_4,temporadas_com_4_de_4,temporadas_com_3_ou_mais
+5,Projecao simples,16.02,19.86,-1.585,15.32,1.6,0,1
+5,Regressao linear,8.75,11.01,0.205,9.5,1.75,1,2
+5,Random Forest,9.15,11.22,0.175,9.86,1.6,0,3
+10,Projecao simples,10.36,13.03,-0.113,11.05,1.95,0,8
+10,Regressao linear,7.5,9.32,0.431,8.22,1.95,0,8
+10,Random Forest,7.77,9.71,0.382,8.42,1.65,0,5
+15,Projecao simples,7.91,9.92,0.355,7.81,2.05,0,6
+15,Regressao linear,6.43,7.89,0.592,6.71,2.1,0,7
+15,Random Forest,6.64,8.12,0.568,6.85,2.15,1,8
+19,Projecao simples,6.06,7.75,0.607,5.88,2.45,1,9
+19,Regressao linear,5.29,6.64,0.711,5.35,2.7,1,14
+19,Random Forest,5.55,6.93,0.686,5.61,2.6,2,12
+25,Projecao simples,4.26,5.35,0.813,3.81,2.8,5,11
+25,Regressao linear,3.99,5.03,0.835,3.75,2.95,6,13
+25,Random Forest,4.29,5.41,0.808,4.13,2.75,3,12
+30,Projecao simples,3.06,3.84,0.903,2.94,3.1,5,17
+30,Regressao linear,2.98,3.71,0.91,2.97,3.25,7,18
+30,Random Forest,3.18,3.98,0.896,3.23,3.05,4,17
+34,Projecao simples,2.07,2.57,0.957,1.97,3.3,7,19
+34,Regressao linear,2.1,2.54,0.958,2.05,3.25,6,19
+34,Random Forest,2.2,2.71,0.952,2.19,3.3,7,19

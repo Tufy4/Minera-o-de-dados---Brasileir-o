@@ -13,8 +13,11 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-SAIDA = Path(sys.argv[1]) if len(sys.argv) > 1 else Path.cwd()
-SAIDA.mkdir(parents=True, exist_ok=True)
+BASE = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent
+CSV_DIR = BASE / "csv"      # tabelas geradas/lidas
+IMG_DIR = BASE / "imagens"  # gráficos
+CSV_DIR.mkdir(parents=True, exist_ok=True)
+IMG_DIR.mkdir(parents=True, exist_ok=True)
 
 TITULO = "2026_Campeonato_Brasileiro_Série_A"
 url = ("https://en.wikipedia.org/w/index.php?title=" + urllib.parse.quote(TITULO)
@@ -52,7 +55,7 @@ for j in jogos:
         c[3] += gf; c[4] += ga
 divergencias = [n for n in calc if tuple(calc[n]) != conf.get(n)]
 
-with open(SAIDA / "brasileirao_2026_jogos.csv", "w", encoding="utf-8", newline="") as o:
+with open(CSV_DIR / "brasileirao_2026_jogos.csv", "w", encoding="utf-8", newline="") as o:
     w = csv.DictWriter(o, fieldnames=list(jogos[0]))
     w.writeheader()
     w.writerows(jogos)

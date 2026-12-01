@@ -24,9 +24,12 @@ from sklearn.tree import DecisionTreeClassifier, export_text, plot_tree
 
 RODADA = 30
 N_REBAIXADOS = 4
-SAIDA = Path(sys.argv[1]) if len(sys.argv) > 1 else Path.cwd()
-SAIDA.mkdir(parents=True, exist_ok=True)
-ENTRADA = Path(__file__).resolve().parent / "brasileirao_limpo.csv"
+BASE = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent
+CSV_DIR = BASE / "csv"      # tabelas geradas/lidas
+IMG_DIR = BASE / "imagens"  # gráficos
+CSV_DIR.mkdir(parents=True, exist_ok=True)
+IMG_DIR.mkdir(parents=True, exist_ok=True)
+ENTRADA = CSV_DIR / "brasileirao_limpo.csv"
 
 jogos = pd.read_csv(ENTRADA, dtype={"ID": "string"})
 jogos = jogos[(jogos["temporada"] >= 2006)].copy()
@@ -114,23 +117,23 @@ for nome in MODELOS:
 resumo = pd.DataFrame(resumo)
 print("\nValidação (leave-one-season-out, rodada 30):")
 print(resumo.to_string(index=False))
-resumo.to_csv(SAIDA / "modelo_validacao.csv", index=False, encoding="utf-8-sig")
-prev.round(4).to_csv(SAIDA / "modelo_previsoes_validacao.csv", index=False, encoding="utf-8-sig")
+resumo.to_csv(CSV_DIR / "modelo_validacao.csv", index=False, encoding="utf-8-sig")
+prev.round(4).to_csv(CSV_DIR / "modelo_previsoes_validacao.csv", index=False, encoding="utf-8-sig")
 
 # Modelos finais com todos os dados: regras da árvore e importâncias
 arvore = MODELOS["Arvore (prof. 3)"]().fit(dados[FEATURES], dados.rebaixado)
 regras = export_text(arvore, feature_names=FEATURES)
-(SAIDA / "modelo_regras_arvore.txt").write_text(regras, encoding="utf-8")
+(CSV_DIR / "modelo_regras_arvore.txt").write_text(regras, encoding="utf-8")
 print("\nRegras da árvore:\n" + regras)
 fig, ax = plt.subplots(figsize=(18, 8))
 plot_tree(arvore, feature_names=FEATURES, class_names=["fica", "cai"], filled=True,
           rounded=True, fontsize=9, ax=ax)
-fig.savefig(SAIDA / "modelo_arvore.png", dpi=130, bbox_inches="tight")
+fig.savefig(IMG_DIR / "modelo_arvore.png", dpi=130, bbox_inches="tight")
 
 rf = MODELOS["Random Forest"]().fit(dados[FEATURES], dados.rebaixado)
 imp = pd.DataFrame({"variavel": FEATURES, "importancia_rf": rf.feature_importances_.round(3),
                     "importancia_arvore": arvore.feature_importances_.round(3)}
                    ).sort_values("importancia_rf", ascending=False)
 print("\nImportância das variáveis:\n" + imp.to_string(index=False))
-imp.to_csv(SAIDA / "modelo_importancias.csv", index=False, encoding="utf-8-sig")
-print("\nArquivos salvos em:", SAIDA.resolve())
+imp.to_csv(CSV_DIR / "modelo_importancias.csv", index=False, encoding="utf-8-sig")
+print("\nArquivos salvos em:", CSV_DIR.resolve(), "e", IMG_DIR.resolve())

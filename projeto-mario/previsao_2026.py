@@ -32,8 +32,11 @@ from sklearn.tree import DecisionTreeClassifier
 
 N_REBAIXADOS = 4
 PASTA = Path(__file__).resolve().parent
-SAIDA = Path(sys.argv[1]) if len(sys.argv) > 1 else Path.cwd()
-SAIDA.mkdir(parents=True, exist_ok=True)
+BASE = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent
+CSV_DIR = BASE / "csv"      # tabelas geradas/lidas
+IMG_DIR = BASE / "imagens"  # gráficos
+CSV_DIR.mkdir(parents=True, exist_ok=True)
+IMG_DIR.mkdir(parents=True, exist_ok=True)
 
 FEATURES = ["aproveitamento", "posicao", "pontos_sobre_zona", "saldo_por_jogo",
             "gols_pro_jogo", "gols_contra_jogo", "pct_vitorias", "pct_derrotas"]
@@ -85,11 +88,11 @@ MODELOS = {
 }
 
 # --- 2026: jogos já disputados definem a rodada de corte
-j26 = pd.read_csv(PASTA / "brasileirao_2026_jogos.csv")
+j26 = pd.read_csv(CSV_DIR / "brasileirao_2026_jogos.csv")
 RODADA_CORTE = int(round(linhas_por_time(j26).groupby("time").size().median()))
 
 # --- Histórico (2006-2025): situação na rodada de corte e se o time caiu no final
-hist = pd.read_csv(PASTA / "brasileirao_limpo.csv", dtype={"ID": "string"})
+hist = pd.read_csv(CSV_DIR / "brasileirao_limpo.csv", dtype={"ID": "string"})
 hist = hist[(hist["temporada"] >= 2006) & (hist["temporada"] <= 2025)]
 x_hist = linhas_por_time(hist)
 final = tabela(x_hist)
@@ -124,7 +127,7 @@ saida[cols_prob + ["prob_media"]] = (saida[cols_prob + ["prob_media"]] * 100).ro
 # Ordena pelo risco (regressão logística): 1º = maior chance de cair
 saida = saida.sort_values(["prob_logistica", "posicao"], ascending=[False, False])
 saida.insert(0, "ranking_risco", range(1, len(saida) + 1))
-saida.to_csv(SAIDA / "situacao_atual_2026.csv", index=False, encoding="utf-8-sig")
+saida.to_csv(CSV_DIR / "situacao_atual_2026.csv", index=False, encoding="utf-8-sig")
 
 print(f"\nTimes de 2026 do maior para o menor risco de queda ({len(j26)} jogos). Probabilidades em %:")
 print(saida[["ranking_risco", "posicao", "time", "pontos", "jogos", "saldo", "aproveitamento",
@@ -153,6 +156,6 @@ ax.spines[["top", "right"]].set_visible(False)
 ax.grid(axis="x", alpha=.25)
 ax.legend(frameon=False, loc="lower right", bbox_to_anchor=(0.88, 0.02), fontsize=8)
 fig.tight_layout()
-fig.savefig(SAIDA / "previsao_2026.png", dpi=130)
+fig.savefig(IMG_DIR / "previsao_2026.png", dpi=130)
 
-print("\nArquivos salvos em:", SAIDA.resolve())
+print("\nArquivos salvos em:", CSV_DIR.resolve(), "e", IMG_DIR.resolve())

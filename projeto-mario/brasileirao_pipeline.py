@@ -6,8 +6,11 @@ from collections import defaultdict
 from datetime import datetime
 from pathlib import Path
 
-SAIDA = Path(sys.argv[1]) if len(sys.argv) > 1 else Path.cwd()
-SAIDA.mkdir(parents=True, exist_ok=True)
+BASE = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent
+CSV_DIR = BASE / "csv"      # tabelas geradas/lidas
+IMG_DIR = BASE / "imagens"  # gráficos
+CSV_DIR.mkdir(parents=True, exist_ok=True)
+IMG_DIR.mkdir(parents=True, exist_ok=True)
 
 # 1) Usa o CSV local, se existir; senão baixa via kagglehub (cache em ~/.cache/kagglehub)
 pasta = Path(__file__).resolve().parent
@@ -34,7 +37,7 @@ limpo.append({"ID": "", "temporada": "2016", "rodata": "38", "mandante": "Chapec
               "visitante_Placar": "0",
               "observacao": "W.O. duplo: derrota 0x3 para cada clube, sem pontos"})
 
-with open(SAIDA / "brasileirao_limpo.csv", "w", encoding="utf-8", newline="") as o:
+with open(CSV_DIR / "brasileirao_limpo.csv", "w", encoding="utf-8", newline="") as o:
     w = csv.DictWriter(o, fieldnames=COLS)
     w.writeheader()
     w.writerows(limpo)
@@ -74,7 +77,7 @@ for t in sorted(tab):
                 gols_contra=s["GC"], saldo_gols=s["SG"],
                 aproveitamento=round(s["PTS"] / (3 * s["J"]) * 100, 2)))
 
-with open(SAIDA / "ultimos10_por_temporada.csv", "w", encoding="utf-8-sig", newline="") as o:
+with open(CSV_DIR / "ultimos10_por_temporada.csv", "w", encoding="utf-8-sig", newline="") as o:
     w = csv.DictWriter(o, fieldnames=list(ultimos[0]))
     w.writeheader()
     w.writerows(ultimos)
@@ -89,9 +92,9 @@ todos = [r["aproveitamento"] for r in ultimos]
 resumo.append(dict(temporada="GERAL", media=round(st.mean(todos), 2),
                    mediana=round(st.median(todos), 2), minimo=min(todos), maximo=max(todos)))
 
-with open(SAIDA / "aproveitamento_resumo.csv", "w", encoding="utf-8-sig", newline="") as o:
+with open(CSV_DIR / "aproveitamento_resumo.csv", "w", encoding="utf-8-sig", newline="") as o:
     w = csv.DictWriter(o, fieldnames=list(resumo[0]))
     w.writeheader()
     w.writerows(resumo)
 
-print("Arquivos salvos em:", SAIDA.resolve())
+print("Arquivos salvos em:", CSV_DIR.resolve(), "e", IMG_DIR.resolve())

@@ -22,8 +22,11 @@ from sklearn.preprocessing import StandardScaler
 N_REBAIXADOS = 4
 JOGOS_NO_ANO = 38
 PASTA = Path(__file__).resolve().parent
-SAIDA = Path(sys.argv[1]) if len(sys.argv) > 1 else Path.cwd()
-SAIDA.mkdir(parents=True, exist_ok=True)
+BASE = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent
+CSV_DIR = BASE / "csv"      # tabelas geradas/lidas
+IMG_DIR = BASE / "imagens"  # gráficos
+CSV_DIR.mkdir(parents=True, exist_ok=True)
+IMG_DIR.mkdir(parents=True, exist_ok=True)
 RODADA = int(sys.argv[2]) if len(sys.argv) > 2 else 19
 RODADAS_CURVA = [5, 10, 15, 19, 25, 30, 34]
 
@@ -123,7 +126,7 @@ def metricas(prev, nome):
 
 
 # 1) Histórico 2006-2025 (20 clubes, 38 rodadas, 4 rebaixados)
-hist = pd.read_csv(PASTA / "brasileirao_limpo.csv", dtype={"ID": "string"})
+hist = pd.read_csv(CSV_DIR / "brasileirao_limpo.csv", dtype={"ID": "string"})
 hist = hist[(hist.temporada >= 2006) & (hist.temporada <= 2025)]
 # W.O. duplo de 2016: nenhum dos dois pontuou, então o jogo fica fora (os pontos ficam certos)
 hist = hist[~hist["observacao"].fillna("").str.startswith("W.O.")]
@@ -143,11 +146,11 @@ prev = validar(dados)
 resumo = pd.DataFrame([metricas(prev, n) for n in NOMES])
 print(f"\nValidação (uma temporada de fora por vez), rodada {RODADA}:")
 print(resumo.to_string(index=False))
-resumo.to_csv(SAIDA / "regressao_validacao.csv", index=False, encoding="utf-8-sig")
+resumo.to_csv(CSV_DIR / "regressao_validacao.csv", index=False, encoding="utf-8-sig")
 
 prev["erro_" + PRINCIPAL] = prev[PRINCIPAL] - prev["pontos_final"]
 prev["abaixo_da_linha_previsto"] = np.where(prev[PRINCIPAL] < linha16, "sim", "nao")
-prev.round(2).to_csv(SAIDA / "regressao_previsoes.csv", index=False, encoding="utf-8-sig")
+prev.round(2).to_csv(CSV_DIR / "regressao_previsoes.csv", index=False, encoding="utf-8-sig")
 
 # Maiores erros entre os rebaixados: quem caiu "sem o modelo esperar"
 caiu = prev[prev.rebaixado == 1].sort_values("erro_" + PRINCIPAL, ascending=False)
@@ -164,7 +167,7 @@ var = pd.DataFrame({"variavel": FEATURES,
                    ).sort_values("importancia_rf", ascending=False)
 print(f"\nVariáveis (intercepto da regressão linear: {lin[-1].intercept_:.1f} pontos):")
 print(var.to_string(index=False))
-var.to_csv(SAIDA / "regressao_variaveis.csv", index=False, encoding="utf-8-sig")
+var.to_csv(CSV_DIR / "regressao_variaveis.csv", index=False, encoding="utf-8-sig")
 
 # 4) Erro conforme a rodada de corte: quanto antes, maior a incerteza
 curva = []
@@ -174,7 +177,7 @@ for r in RODADAS_CURVA:
 curva = pd.DataFrame(curva)
 print("\nMAE (pontos) por rodada de corte:")
 print(curva.pivot(index="rodada", columns="modelo", values="mae")[NOMES].to_string())
-curva.to_csv(SAIDA / "regressao_por_rodada.csv", index=False, encoding="utf-8-sig")
+curva.to_csv(CSV_DIR / "regressao_por_rodada.csv", index=False, encoding="utf-8-sig")
 
 # 5) Gráficos
 fig, ax = plt.subplots(figsize=(7.5, 7))
@@ -191,7 +194,7 @@ ax.set(xlim=lim, ylim=lim, xlabel=f"Pontos previstos na rodada {RODADA}",
        title=f"{PRINCIPAL}: previsto x real (validação 2006-2025)")
 ax.legend(frameon=False, loc="upper left")
 fig.tight_layout()
-fig.savefig(SAIDA / "regressao_previsto_vs_real.png", dpi=130)
+fig.savefig(IMG_DIR / "regressao_previsto_vs_real.png", dpi=130)
 
 fig, ax = plt.subplots(figsize=(8, 4.8))
 for nome, cor in zip(NOMES, (CINZA, AZUL, VERDE)):
@@ -202,10 +205,10 @@ ax.set(xlabel="Rodada de corte", ylabel="Erro médio absoluto (pontos)",
 ax.set_xticks(RODADAS_CURVA)
 ax.legend(frameon=False)
 fig.tight_layout()
-fig.savefig(SAIDA / "regressao_erro_por_rodada.png", dpi=130)
+fig.savefig(IMG_DIR / "regressao_erro_por_rodada.png", dpi=130)
 
 # 6) 2026: treina na rodada equivalente aos jogos já disputados e prevê os pontos finais
-arq26 = PASTA / "brasileirao_2026_jogos.csv"
+arq26 = CSV_DIR / "brasileirao_2026_jogos.csv"
 if arq26.exists():
     atual = com_features(tabela(linhas_por_time(pd.read_csv(arq26))))
     r26 = int(round(atual["jogos"].median()))
@@ -221,9 +224,9 @@ if arq26.exists():
     atual["rebaixado_previsto"] = ["sim"] * N_REBAIXADOS + ["nao"] * (len(atual) - N_REBAIXADOS)
     s26 = atual[["posicao", "time", "jogos", "pontos", *NOMES, "pontos_previstos",
                  "linha_historica", "abaixo_da_linha", "rebaixado_previsto"]].round(1)
-    s26.to_csv(SAIDA / "regressao_2026.csv", index=False, encoding="utf-8-sig")
+    s26.to_csv(CSV_DIR / "regressao_2026.csv", index=False, encoding="utf-8-sig")
     print(f"\n2026 (modelo treinado na rodada {r26}; erro médio esperado: {mae26} pontos):")
     print(s26[["posicao", "time", "jogos", "pontos", "pontos_previstos", "abaixo_da_linha",
                "rebaixado_previsto"]].to_string(index=False))
 
-print("\nArquivos salvos em:", SAIDA.resolve())
+print("\nArquivos salvos em:", CSV_DIR.resolve(), "e", IMG_DIR.resolve())
