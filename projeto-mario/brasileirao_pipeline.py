@@ -58,8 +58,12 @@ for r in limpo:
         s["V" if gf > ga else "E" if gf == ga else "D"] += 1
 
 # 6) 10 últimos de cada temporada + aproveitamento
+#    Só de 2006 em diante (20 clubes, 38 rodadas e 4 rebaixados), como nas demais análises:
+#    2003-2005 tiveram mais clubes e rodadas, e em 2003 caíram só dois clubes.
 ultimos = []
 for t in sorted(tab):
+    if t < 2006:
+        continue
     linhas = []
     for time, s in tab[t].items():
         s = dict(s, time=time)

@@ -36,7 +36,7 @@ CSV_DIR = BASE / "csv"      # tabelas geradas/lidas
 IMG_DIR = BASE / "imagens"  # gráficos
 CSV_DIR.mkdir(parents=True, exist_ok=True)
 IMG_DIR.mkdir(parents=True, exist_ok=True)
-N_REBAIXADOS = 4  # rebaixamento: 4 últimos colocados (vale também para 2003-2005 como aproximação)
+N_REBAIXADOS = 4  # rebaixamento: 4 últimos colocados (formato de 2006 em diante)
 
 AZUL, VERMELHO, CINZA = "#2a6fb0", "#c8402f", "#8a8f98"
 plt.rcParams.update({"axes.spines.top": False, "axes.spines.right": False,
@@ -84,6 +84,7 @@ geral = next(r for r in resumo if r["temporada"] == "GERAL")
 ax.axhline(float(geral["media"]), color=CINZA, ls=":", label=f"média geral ({geral['media']}%)")
 ax.set(title="Aproveitamento dos 10 últimos colocados por temporada", xlabel="Temporada",
        ylabel="Aproveitamento (%)")
+ax.xaxis.set_major_locator(MultipleLocator(5))  # anos inteiros no eixo (sem 2007.5)
 ax.legend(frameon=False)
 salvar(fig, "desc_aproveitamento_temporada.png")
 
